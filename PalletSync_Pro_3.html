@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PalletSync">
+<title>PalletSync</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d1117;--bg2:#111920;--bg3:#1a2433;
+  --txt:#e2eaf4;--txt2:#7d8fa3;--txt3:#4a5a6e;
+  --green:#00e87a;--green-dim:rgba(0,232,122,.1);
+  --red:#ff4040;--red-dim:rgba(255,64,64,.1);
+  --amber:#f5a623;--blue:#3b9eff;
+  --bdr:#1e2d3d;--r:10px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+/* Themes */
+[data-theme="dark"]{
+  --bg:#0d1117;--bg2:#111920;--bg3:#1a2433;
+  --txt:#e2eaf4;--txt2:#7d8fa3;--txt3:#4a5a6e;
+  --green:#00e87a;--green-dim:rgba(0,232,122,.1);
+  --red:#ff4040;--red-dim:rgba(255,64,64,.1);
+  --amber:#f5a623;--blue:#3b9eff;--bdr:#1e2d3d;
+}
+[data-theme="light"]{
+  --bg:#f0f4f8;--bg2:#ffffff;--bg3:#e4eaf2;
+  --txt:#0d1117;--txt2:#4a5568;--txt3:#a0aec0;
+  --green:#00a854;--green-dim:rgba(0,168,84,.1);
+  --red:#e53e3e;--red-dim:rgba(229,62,62,.1);
+  --amber:#c97b00;--blue:#2b6cb0;--bdr:#cbd5e0;
+}
+[data-theme="amber"]{
+  --bg:#130a00;--bg2:#1c1000;--bg3:#2a1800;
+  --txt:#fff3d0;--txt2:#c49a3a;--txt3:#7a5a1a;
+  --green:#f5c842;--green-dim:rgba(245,200,66,.1);
+  --red:#ff4040;--red-dim:rgba(255,64,64,.1);
+  --amber:#f5a623;--blue:#5ba3ff;--bdr:#3a2200;
+}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;overflow:hidden}
+[data-theme="daylight"]{
+  --bg:#f0f4f8;--bg2:#fff;--bg3:#e8edf3;
+  --txt:#1a2433;--txt2:#4a5a6e;--txt3:#9daab8;
+  --green:#00a854;--green-dim:rgba(0,168,84,.1);
+  --red:#d92b2b;--red-dim:rgba(217,43,43,.1);
+  --amber:#b87800;--blue:#1a6bd4;--bdr:#d0dae6;
+}
+[data-theme="hazard-amber"]{
+  --bg:#0f0900;--bg2:#1a1000;--bg3:#251800;
+  --txt:#fff3d4;--txt2:#c4953a;--txt3:#5a4010;
+  --green:#f5a623;--green-dim:rgba(245,166,35,.1);
+  --red:#ff4040;--red-dim:rgba(255,64,64,.1);
+  --amber:#f5a623;--blue:#3b9eff;--bdr:#2a1d00;
+}
+.screen{display:none;position:fixed;inset:0;flex-direction:column;overflow:hidden}
+.screen.on{display:flex}
+
+/* ── SETUP SCREEN ── */
+#scr-setup{align-items:center;justify-content:flex-start;overflow-y:auto;padding-top:var(--safe-top)}
+.setup-wrap{width:100%;max-width:420px;padding:24px 24px calc(24px + var(--safe-bot));display:flex;flex-direction:column;gap:16px}
+.logo{text-align:center;padding:32px 0 24px}
+.logo-title{font-size:28px;font-weight:900;letter-spacing:-.03em}
+.logo-title span{color:var(--green)}
+.logo-sub{font-size:11px;color:var(--txt2);letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+.inp{background:var(--bg3);border:1.5px solid var(--bdr);border-radius:var(--r);color:var(--txt);
+  font-size:16px;padding:14px 16px;width:100%;outline:none;-webkit-appearance:none;appearance:none}
+.inp:focus{border-color:var(--green)}
+.inp::placeholder{color:var(--txt3)}
+.btn-primary{background:var(--green);color:#000;border:none;border-radius:var(--r);
+  font-size:16px;font-weight:800;padding:16px;width:100%;cursor:pointer;letter-spacing:.02em;
+  touch-action:manipulation}
+.btn-primary:active{opacity:.85}
+.btn-secondary{background:var(--bg3);color:var(--txt);border:1.5px solid var(--bdr);border-radius:var(--r);
+  font-size:14px;font-weight:600;padding:13px;width:100%;cursor:pointer;touch-action:manipulation}
+.btn-secondary:active{opacity:.75}
+
+.mode-hint{text-align:center;font-size:12px;color:var(--txt3);line-height:1.6;margin-top:4px}
+.net-sel-btn{background:var(--bg3);border:1.5px solid var(--bdr);border-radius:8px;
+  color:var(--txt2);font-size:13px;font-weight:700;padding:11px 6px;cursor:pointer;
+  touch-action:manipulation;transition:border-color .15s,background .15s}
+.net-sel-btn.active{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.net-sel-btn:active{opacity:.75}
+.seg-row{display:flex;gap:6px}
+.seg-btn{flex:1;background:var(--bg3);border:1.5px solid var(--bdr);border-radius:8px;
+  color:var(--txt2);font-size:12px;font-weight:700;padding:10px 4px;cursor:pointer;
+  text-align:center;touch-action:manipulation;transition:all .12s}
+.seg-btn.on{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.seg-btn.on-amber{background:rgba(245,200,66,.12);border-color:var(--amber);color:var(--amber)}
+.seg-btn.on-blue{background:rgba(59,158,255,.12);border-color:var(--blue);color:var(--blue)}
+.field-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--txt2);margin-bottom:5px}
+.section-gap{height:4px}
+
+/* ── SCAN SCREEN (mobile) ── */
+#scr-scan{background:#000}
+.cam-wrap{flex:1;position:relative;overflow:hidden;min-height:0}
+#cam-video{width:100%;height:100%;object-fit:cover;display:block}
+.cam-overlay{position:absolute;inset:0;pointer-events:none}
+/* Scan line */
+.scan-line{position:absolute;left:10%;right:10%;height:2px;background:var(--green);
+  box-shadow:0 0 12px var(--green),0 0 4px var(--green);
+  animation:scanpulse 2s ease-in-out infinite;top:50%}
+@keyframes scanpulse{0%,100%{opacity:.4;top:30%}50%{opacity:1;top:70%}}
+/* Aim brackets */
+.aim{position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);width:200px;height:140px}
+.aim::before,.aim::after{content:'';position:absolute;border:2px solid rgba(255,255,255,.5)}
+.aim::before{top:0;left:0;width:28px;height:28px;border-right:none;border-bottom:none;border-radius:4px 0 0 0}
+.aim::after{bottom:0;right:0;width:28px;height:28px;border-left:none;border-top:none;border-radius:0 0 4px 0}
+.aim-tl,.aim-tr,.aim-bl,.aim-br{position:absolute;width:28px;height:28px;border:2px solid rgba(255,255,255,.5)}
+.aim-tl{top:0;left:0;border-right:none;border-bottom:none;border-radius:4px 0 0 0}
+.aim-tr{top:0;right:0;border-left:none;border-bottom:none;border-radius:0 4px 0 0}
+.aim-bl{bottom:0;left:0;border-right:none;border-top:none;border-radius:0 0 0 4px}
+.aim-br{bottom:0;right:0;border-left:none;border-top:none;border-radius:0 0 4px 0}
+/* Cam nav */
+.cam-nav{position:absolute;top:0;left:0;right:0;
+  padding:calc(var(--safe-top) + 10px) 16px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(to bottom,rgba(0,0,0,.7) 0%,transparent 100%)}
+.cam-nav-title{font-weight:800;font-size:14px;letter-spacing:.04em;color:#fff}
+.cam-nav-key{font-size:11px;color:rgba(255,255,255,.6);font-family:'SF Mono','Fira Code',monospace}
+.cam-btn{background:rgba(255,255,255,.12);border:none;border-radius:6px;color:#fff;
+  padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation}
+/* Count bar */
+.count-bar{position:absolute;bottom:0;left:0;right:0;
+  padding:16px 20px calc(12px + var(--safe-bot));
+  background:linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 100%)}
+.count-big{font-size:52px;font-weight:900;letter-spacing:-.04em;line-height:1;
+  font-variant-numeric:tabular-nums;color:#fff;transition:color .1s}
+.count-big.flash-green{color:var(--green)}
+.count-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;
+  color:rgba(255,255,255,.5);margin-top:2px}
+.count-split{font-size:12px;color:rgba(255,255,255,.6);margin-top:4px;font-variant-numeric:tabular-nums}
+.last-scan-bar{font-size:12px;color:rgba(255,255,255,.85);margin-top:8px;
+  font-family:'SF Mono','Fira Code',monospace;letter-spacing:.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* No cam placeholder */
+.cam-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:20px;background:var(--bg);padding:40px}
+.cam-icon{width:80px;height:80px;background:var(--green-dim);border:2px solid var(--green);
+  border-radius:50%;display:flex;align-items:center;justify-content:center}
+.cam-placeholder-title{font-weight:800;font-size:18px;text-align:center}
+.cam-placeholder-sub{font-size:13px;color:var(--txt2);text-align:center;line-height:1.6}
+/* Bottom panel */
+.scan-panel{background:var(--bg2);border-top:1px solid var(--bdr);
+  padding:12px 16px calc(8px + var(--safe-bot));display:flex;flex-direction:column;gap:10px;
+  max-height:220px;overflow:hidden}
+.manual-row{display:flex;gap:8px}
+.man-inp{flex:1;background:var(--bg3);border:1.5px solid var(--bdr);border-radius:8px;
+  color:var(--txt);font-size:14px;padding:10px 12px;outline:none;-webkit-appearance:none}
+.man-inp:focus{border-color:var(--green)}
+.man-btn{background:var(--bg3);border:1.5px solid var(--bdr);border-radius:8px;
+  color:var(--txt);font-size:13px;font-weight:700;padding:10px 14px;cursor:pointer;
+  white-space:nowrap;touch-action:manipulation}
+.scan-acts{display:flex;gap:8px}
+.scan-act{flex:1;background:var(--bg3);border:1.5px solid var(--bdr);border-radius:8px;
+  color:var(--txt2);font-size:12px;font-weight:700;padding:9px 4px;cursor:pointer;
+  text-align:center;touch-action:manipulation}
+.scan-act:active{background:var(--bg)}
+
+/* ── WATCH SCREEN (desktop) ── */
+#scr-watch{overflow-y:auto}
+.watch-nav{background:var(--bg2);border-bottom:1px solid var(--bdr);
+  padding:16px 24px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:10;flex-shrink:0}
+.watch-nav-brand{font-weight:900;font-size:16px;letter-spacing:-.02em}
+.watch-nav-brand span{color:var(--green)}
+.watch-meta{display:flex;align-items:center;gap:16px}
+.watch-key{font-family:'SF Mono','Fira Code',monospace;font-size:12px;
+  color:var(--txt2);background:var(--bg3);padding:4px 10px;border-radius:6px;border:1px solid var(--bdr)}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--txt3);display:inline-block}
+.sync-dot.live{background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.watch-body{padding:20px 24px;max-width:1100px;margin:0 auto}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:16px}
+.stat-num{font-size:32px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--txt2);margin-top:4px}
+.table-wrap{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.tbl-head{display:grid;grid-template-columns:48px 1fr 110px 120px 80px;
+  padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--bdr);
+  font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--txt2)}
+.tbl-row{display:grid;grid-template-columns:48px 1fr 110px 120px 80px;
+  padding:11px 16px;border-bottom:1px solid var(--bdr);font-size:13px;align-items:center}
+.tbl-row:last-child{border-bottom:none}
+.tbl-row:hover{background:var(--bg3)}
+.tbl-num{font-variant-numeric:tabular-nums;color:var(--txt2);font-size:12px}
+.tbl-bc{font-family:'SF Mono','Fira Code',monospace;font-size:12px;letter-spacing:.02em}
+.tbl-disp{color:var(--txt2);font-size:10px;display:block}
+.badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:4px;letter-spacing:.05em}
+.badge.pw{background:rgba(59,158,255,.15);color:#3b9eff}
+.badge.pf{background:rgba(245,166,35,.15);color:var(--amber)}
+.badge.unk{background:var(--bg3);color:var(--txt2)}
+.shed-tag{font-size:11px;color:var(--green);font-weight:700}
+.tbl-time{color:var(--txt3);font-size:11px;font-variant-numeric:tabular-nums}
+.watch-acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.act-btn{background:var(--bg2);border:1.5px solid var(--bdr);border-radius:8px;
+  color:var(--txt);font-size:13px;font-weight:700;padding:10px 18px;cursor:pointer}
+.act-btn:hover{border-color:var(--txt2)}
+.empty-state{padding:60px 20px;text-align:center;color:var(--txt3)}
+.empty-state-icon{font-size:36px;margin-bottom:16px}
+.empty-state-text{font-size:15px;line-height:1.7}
+
+/* ── NET BADGE in mobile list ── */
+.net-pw{color:#3b9eff;font-weight:700}
+.net-pf{color:var(--amber);font-weight:700}
+.net-unk{color:var(--txt3)}
+
+/* ── FLASH ── */
+#flash{position:fixed;inset:0;pointer-events:none;z-index:999;opacity:0;transition:opacity .06s}
+#flash.ok{background:rgba(0,232,122,.18)}
+#flash.err{background:rgba(255,64,64,.22)}
+#flash.dup{background:rgba(245,166,35,.18)}
+#flash.show{opacity:1}
+
+/* ── TOASTS ── */
+#toasts{position:fixed;top:calc(var(--safe-top) + 60px);left:50%;transform:translateX(-50%);
+  z-index:1000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;
+  padding:10px 18px;font-size:13px;font-weight:600;white-space:nowrap;
+  box-shadow:0 4px 20px rgba(0,0,0,.5);animation:slideIn .2s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.toast.ok{border-color:var(--green);color:var(--green)}
+.toast.err{border-color:var(--red);color:var(--red)}
+.toast.warn{border-color:var(--amber);color:var(--amber)}
+
+/* ── SETUP BG LOGO ── */
+
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="scr-setup" class="screen on">
+  <div class="setup-wrap">
+    <!-- Logo — inline, no absolute positioning -->
+    <div class="logo">
+      <div class="logo-title">Pallet<span>Sync</span></div>
+      <div class="logo-sub">TIA Tyres &mdash; Pallet Tracking</div>
+    </div>
+
+    <!-- Profile -->
+    <div>
+      <div class="field-label">Your Name / ID</div>
+      <input id="inp-op" class="inp" type="text" placeholder="e.g. Jez, Driver 1, Gate 2"
+        autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+
+    <!-- Trailer -->
+    <div>
+      <div class="field-label">Trailer / Vehicle Reg</div>
+      <input id="inp-tr" class="inp" type="text" placeholder="e.g. TF24 XYZ"
+        autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+    </div>
+
+    <!-- Session key -->
+    <div>
+      <div class="field-label">Session Key</div>
+      <input id="inp-key" class="inp" type="text" placeholder="Auto-generated — or enter custom"
+        autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+    </div>
+
+    <!-- Network selector -->
+    <div>
+      <div class="field-label">Pallet Network</div>
+      <div class="seg-row">
+        <button type="button" class="seg-btn on" id="nb-auto" onclick="setNetwork('auto')">Auto</button>
+        <button type="button" class="seg-btn" id="nb-pw" onclick="setNetwork('palletways')" style="color:#3b9eff">Palletways</button>
+        <button type="button" class="seg-btn" id="nb-pf" onclick="setNetwork('palletforce')" style="color:var(--amber)">Palletforce</button>
+      </div>
+    </div>
+
+    <!-- Theme selector -->
+    <div>
+      <div class="field-label">Theme</div>
+      <div class="seg-row">
+        <button type="button" class="seg-btn on" id="th-dark" onclick="setTheme('dark')">&#x1F319; Dark</button>
+        <button type="button" class="seg-btn" id="th-light" onclick="setTheme('light')">&#x2600; Light</button>
+        <button type="button" class="seg-btn" id="th-amber" onclick="setTheme('amber')">&#x26A1; Hi-Vis</button>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <button type="button" class="btn-primary" onclick="startScan()">&#x1F4F7;&nbsp; Start Scanning</button>
+    <button type="button" class="btn-secondary" id="btn-watch" onclick="startWatch()">&#x1F4BB;&nbsp; Watch Live (desktop)</button>
+
+    <p class="mode-hint">Same session key on all devices &mdash; mobile scans, laptop watches.</p>
+  </div>
+</div>
+<!-- SCAN SCREEN -->
+<div id="scr-scan" class="screen">
+  <div class="cam-wrap">
+    <video id="cam-video" playsinline muted style="display:none;width:100%;height:100%;object-fit:cover"></video>
+    <div class="cam-overlay">
+      <!-- Aim brackets -->
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);width:220px;height:150px">
+        <div class="aim-tl" style="position:absolute;top:0;left:0;border-right:none;border-bottom:none;border-radius:4px 0 0 0;border:2.5px solid rgba(0,232,122,.7)"></div>
+        <div class="aim-tr" style="position:absolute;top:0;right:0;border-left:none;border-bottom:none;border-radius:0 4px 0 0;border:2.5px solid rgba(0,232,122,.7)"></div>
+        <div class="aim-bl" style="position:absolute;bottom:0;left:0;border-right:none;border-top:none;border-radius:0 0 0 4px;border:2.5px solid rgba(0,232,122,.7)"></div>
+        <div class="aim-br" style="position:absolute;bottom:0;right:0;border-left:none;border-top:none;border-radius:0 0 4px 0;border:2.5px solid rgba(0,232,122,.7)"></div>
+        <div class="scan-line"></div>
+      </div>
+      <!-- Nav -->
+      <div class="cam-nav">
+        <div>
+          <div class="cam-nav-title">Pallet<span style="color:var(--green)">Sync</span></div>
+          <div class="cam-nav-key" id="nav-key-display"></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="cam-btn" id="theme-btn" onclick="cycleScanTheme()" title="Theme">&#x1F3A8;</button>
+          <button class="cam-btn" onclick="endScan()">End &#x2715;</button>
+        </div>
+      </div>
+      <!-- Count bar -->
+      <div class="count-bar">
+        <div style="display:flex;align-items:flex-end;gap:12px">
+          <div>
+            <div class="count-big" id="count-num">0</div>
+            <div class="count-label">pallets scanned</div>
+            <div class="count-split" id="count-split"></div>
+          </div>
+        </div>
+        <div class="last-scan-bar" id="last-scan-bar">&nbsp;</div>
+      </div>
+    </div>
+    <!-- Camera placeholder / tap to start -->
+    <div class="cam-placeholder" id="cam-placeholder">
+      <div class="cam-icon">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="9" width="32" height="21" rx="4" stroke="#00e87a" stroke-width="2"/>
+          <circle cx="17" cy="19" r="6" stroke="#00e87a" stroke-width="2"/>
+          <path d="M12 9V8a2 2 0 012-2h6a2 2 0 012 2v1" stroke="#00e87a" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div class="cam-placeholder-title" id="cam-ph-title">Tap to start camera</div>
+      <div class="cam-placeholder-sub" id="cam-ph-sub">Points at pallet labels · Use back camera</div>
+      <button class="btn-primary" id="cam-ph-btn" style="max-width:220px" onclick="initCamera()">Start Camera</button>
+    </div>
+  </div>
+  <!-- Bottom panel -->
+  <div class="scan-panel">
+    <div class="manual-row">
+      <input id="man-inp" class="man-inp" type="text" placeholder="Or type / paste barcode here&hellip;"
+        autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"
+        onkeydown="if(event.key==='Enter')submitManual()">
+      <button class="man-btn" onclick="submitManual()">&#x2713; Add</button>
+    </div>
+    <div class="scan-acts">
+      <button class="scan-act" onclick="exportCSV()">&#x1F4E5; Export</button>
+      <button type="button" class="scan-act" id="sync-status-btn" onclick="toggleSync()" style="color:var(--txt3)" title="Each scan POSTs to Make.com. Watcher polls every 30s.">&#x1F7E0; Sync</button>
+      <button class="scan-act" onclick="endScan()">&#x23F9; End</button>
+    </div>
+  </div>
+</div>
+
+<!-- WATCH SCREEN -->
+<div id="scr-watch" class="screen">
+  <div class="watch-nav">
+    <div class="watch-nav-brand">Pallet<span>Sync</span> Live</div>
+    <div class="watch-meta">
+      <div class="watch-key" id="watch-key-display"></div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2)">
+        <div class="sync-dot live" id="poll-dot"></div>
+        <span id="poll-status">Connecting&hellip;</span>
+      </div>
+      <button class="cam-btn" onclick="endWatch()">End</button>
+    </div>
+  </div>
+  <div class="watch-body">
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-num" id="w-total">0</div><div class="stat-lbl">Total Pallets</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:#3b9eff" id="w-pw">0</div><div class="stat-lbl">Palletways</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--amber)" id="w-pf">0</div><div class="stat-lbl">Palletforce</div></div>
+      <div class="stat-card"><div class="stat-num" id="w-sheds">—</div><div class="stat-lbl">Service Sheds</div></div>
+    </div>
+    <div class="table-wrap" id="watch-table-wrap">
+      <div class="tbl-head">
+        <div>#</div><div>Barcode</div><div>Network</div><div>Shed / Meta</div><div>Time</div>
+      </div>
+      <div id="watch-tbody">
+        <div class="empty-state">
+          <div class="empty-state-icon">&#x1F4E1;</div>
+          <div class="empty-state-text">Waiting for scans&hellip;<br>Start scanning on a mobile device with the same session key.</div>
+        </div>
+      </div>
+    </div>
+    <div class="watch-acts">
+      <button type="button" class="act-btn" onclick="exportCSV()">&#x1F4E5; Export CSV</button>
+      <button type="button" class="act-btn" onclick="exportJSON()">&#x7B; &#x7D; Export JSON</button>
+      <button type="button" class="act-btn" onclick="watchPoll()" title="Manual refresh">&#x21BB; Refresh now</button>
+      <button type="button" class="act-btn" onclick="clearWatchData()" style="color:var(--txt3)">&#x1F5D1; Clear</button>
+    </div>
+    <p style="font-size:11px;color:var(--txt3);margin-top:8px">
+      Polls every 30s when tab is active. Make.com free plan: 1,000 ops/month.
+      Each pallet push = 2 ops. Each poll = 1 op. To increase limits, upgrade at make.com.
+    </p>
+  </div>
+</div>
+
+<!-- Flash + Toasts -->
+<div id="flash"></div>
+<div id="toasts"></div>
+
+<script>
+/* ════════════════════════════════════════════
+   PalletSync v4.0 — Flat, simple, reliable.
+   Mobile = scan. Desktop = watch.
+   ════════════════════════════════════════════ */
+
+var WEBHOOK = 'https://hook.eu2.make.com/3cx79n842rw5m28mfphksw6c88cfsblh';
+var THEMES = ['steel-dark','daylight','hazard-amber'];
+var themeIdx = 0;
+var forcedNet = 'auto'; /* 'auto' | 'palletways' | 'palletforce' */
+var VER = '4.0';
+var COOLDOWN = 1800; /* ms between barcode detections */
+var POLL_MS  = 30000; /* ms between Make.com polls — free plan: 1000 ops/month */
+
+/* ── State ── */
+var sessionKey = '';
+var operator   = '';
+var scans      = []; /* [{barcode,displayId,network,label,meta,ts,timestamp}] */
+var lastScanTs = 0;
+var lastBC     = null;
+var lastBCTs   = 0;
+var cameraStream  = null;
+var detector      = null;
+var rafId         = null;
+var pollTimer     = null;
+var pollLastTs    = 0;
+var syncOn        = false;
+var backoff       = POLL_MS;
+var mode          = ''; /* 'scan' | 'watch' */
+
+/* ════ NETWORK DETECTION ════ */
+var PF_PATS = [
+  /^PF\d{5,}/i, /^\d{4,8}[A-Za-z]\d{10,18}$/, /^[0-46-9]\d{14}$/, /^999\d{7,}/
+];
+var PW_PATS = [
+  /^PW\d{5,}/i, /^7\d{11,13}$/, /^[A-Z]\d{3,6}[A-Z][A-Z0-9]{2,10}$/
+];
+var PW_HUBS = {K:'Kidderminster',SC:'Scottish Central',B:'Bristol',H:'Harlow',
+  M:'Manchester',N:'Nottingham',L:'Leeds',SH:'Sheffield',C:'Cardiff',T:'Telford',
+  D:'Derby',E:'Edinburgh',G:'Glasgow',OX:'Oxford',CV:'Coventry',LE:'Leicester',
+  NE:'Newcastle',S:'Stoke',W:'Wolverhampton',MK:'Milton Keynes'};
+
+function detectNet(bc) {
+  var u = bc.toUpperCase();
+  if (PF_PATS.some(function(p){return p.test(u)})) return 'palletforce';
+  if (PW_PATS.some(function(p){return p.test(u)})) return 'palletways';
+  if (/^\d+$/.test(u)) {
+    if (u.length >= 12 && u.length <= 14) return 'palletways';
+    if (u.length >= 10 && u.length <= 12) return 'palletforce';
+  }
+  return null;
+}
+
+function getDisplayId(bc) {
+  var m = bc.match(/^\d{4,8}[A-Z](\d{10,18})$/);
+  return m ? m[1] : bc;
+}
+
+/* Is this a supplementary label code (service shed, postcode, ref)? */
+function classifySupp(bc) {
+  var u = bc.toUpperCase().replace(/\s+/g,'');
+  if (/^[A-Z]{1,2}\d{1,2}[A-Z]?\d[A-Z]{2}$/.test(u)) return {type:'postcode',val:bc.trim().toUpperCase()};
+  if (/^[A-Z]{1,3}\d{0,4}$/.test(u) && u.length >= 1 && u.length <= 6) {
+    var m = u.match(/^([A-Z]{1,4})(\d{0,4})$/);
+    if (m) {
+      var hub = PW_HUBS[m[1]] || null;
+      return {type:'shed',val:u,hub:hub,route:m[2]||'',
+        display:hub?(hub+(m[2]?' R'+m[2]:'')):u};
+    }
+  }
+  if (/^\d{5,8}$/.test(u)) return {type:'ref',val:u};
+  if (/^[A-Z]{2,4}\d{4,7}$/.test(u)) return {type:'con',val:u};
+  return null;
+}
+
+/* ════ SCAN LOGIC ════ */
+function startScan() {
+  var kEl = document.getElementById('inp-key'), trEl = document.getElementById('inp-tr');
+  var op = (document.getElementById('inp-op').value||'').trim();
+  var tr = (trEl && trEl.value||'').trim();
+  /* Auto-generate session key from trailer + date if blank */
+  var k = (kEl && kEl.value||'').trim().toUpperCase();
+  if (!k) { k = autoSessionKey(); if (kEl) kEl.value = k; }
+  if (!k) { toast('Enter a session key or trailer reg', 'warn'); return; }
+  sessionKey = k;
+  operator = op || 'OP01';
+  mode = 'scan';
+  /* Save profile to localStorage */
+  try { localStorage.setItem('ps_profile', JSON.stringify({op:operator, tr:tr, theme:currentTheme})); } catch(e) {}
+  scans = [];
+  show('scr-scan');
+  document.getElementById('nav-key-display').textContent = k + (op ? ' · ' + op : '');
+  updateCount();
+  /* Always try to start camera — BarcodeDetector check happens AFTER stream starts.
+     On iOS 26, the API may be unavailable until camera permission is granted. */
+  initCamera();
+}
+
+var scanMethod = 'none'; /* 'barcode-detector' | 'c128-js' | 'manual' */
+
+function initCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    _camFail('Camera API not available. Use Safari on iOS or Chrome on Android.');
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({
+    video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}
+  }).then(function(s) {
+    cameraStream = s;
+    var vid = document.getElementById('cam-video');
+    vid.srcObject = s;
+    vid.setAttribute('playsinline','');
+    vid.muted = true;
+    vid.play().catch(function(){});
+    vid.addEventListener('loadeddata', function() {
+      showPlaceholder(false);
+      vid.style.display = 'block';
+      _initDetector();   /* try BarcodeDetector after stream is live */
+      startDetectLoop();
+    }, {once:true});
+    /* Timeout: if loadeddata never fires, force-start anyway */
+    setTimeout(function(){
+      if(scanMethod==='none'){showPlaceholder(false);vid.style.display='block';_initDetector();startDetectLoop();}
+    }, 4000);
+  }).catch(function(e) {
+    _camFail(e.name==='NotAllowedError'
+      ? 'Camera permission denied. Go to iPhone Settings \u2192 Safari \u2192 Camera \u2192 Allow.'
+      : e.message + '. Check camera permissions in Settings.');
+  });
+}
+
+function _initDetector() {
+  /* Try BarcodeDetector — available on iOS 17.4+, Android Chrome 88+.
+     On iOS 26, check window.BarcodeDetector (not just global) as API may be in window namespace. */
+  var BD = (typeof BarcodeDetector !== 'undefined' && BarcodeDetector)
+         || (typeof window !== 'undefined' && window.BarcodeDetector);
+  if (BD) {
+    var fmts = ['code_128','code_39','qr_code','ean_13','data_matrix'];
+    var tryCreate = function(f) {
+      try { detector = new BD({formats:f}); scanMethod='barcode-detector'; _setScanBadge('\u26AB BarcodeDetector'); }
+      catch(e) { detector = null; }
+    };
+    (BD.getSupportedFormats ? BD.getSupportedFormats() : Promise.resolve(fmts))
+      .then(function(sup){ tryCreate(fmts.filter(function(f){return sup.includes(f)}).length ? fmts.filter(function(f){return sup.includes(f)}) : fmts); })
+      .catch(function(){ tryCreate(fmts); });
+  }
+  /* BarcodeDetector unavailable or failed — fall back to inline C128 decoder */
+  if (!detector) {
+    scanMethod = 'c128-js';
+    _setScanBadge('\u26AB JS scan (Code 128)');
+  }
+}
+
+function _camFail(msg) {
+  showPlaceholder(true);
+  var pt=document.getElementById('cam-ph-title');if(pt)pt.textContent='Camera unavailable';
+  var ps=document.getElementById('cam-ph-sub');if(ps)ps.textContent=msg;
+  var pb=document.getElementById('cam-ph-btn');if(pb)pb.style.display='none';
+  scanMethod = 'manual';
+}
+
+function _setScanBadge(label) {
+  /* Show small badge in scan overlay so operator knows which method is active */
+  var existing = document.getElementById('scan-method-badge');
+  if (!existing) {
+    existing = document.createElement('div');
+    existing.id = 'scan-method-badge';
+    existing.style.cssText = 'position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.55);'
+      +'color:rgba(255,255,255,.7);font-size:10px;padding:3px 8px;border-radius:4px;pointer-events:none;z-index:20';
+    var ov = document.querySelector('.cam-overlay');
+    if (ov) ov.appendChild(existing);
+  }
+  existing.textContent = label;
+}
+
+function showPlaceholder(visible) {
+  document.getElementById('cam-placeholder').style.display = visible ? 'flex' : 'none';
+}
+
+/* C128 — inline Code 128 decoder for iOS fallback (no BarcodeDetector needed) */
+var C128=(function(){
+  var TBL='212222,222122,222221,121223,121322,131222,122213,122312,132212,221213,221312,231212,112232,122132,122231,113222,123122,123221,223211,221132,221231,213212,223112,312131,311222,321122,321221,312212,322112,322211,212123,212321,232121,111323,131123,131321,112313,132113,132311,211313,231113,231311,112133,112331,132131,113123,113321,133121,313121,211331,231131,213113,213311,213131,311123,311321,331121,312113,312311,332111,314111,221411,431111,111224,111422,121124,121421,141122,141221,112214,112412,122114,122411,142112,142211,241211,221114,413111,241112,134111,111242,121142,121241,114212,124112,124211,411212,421112,421211,212141,214121,412121,111143,111341,131141,114113,114311,411113,411311,113141,114131,311141,411131,211412,211214,211232'.split(',');
+  function otsu(p,w){var h=new Int32Array(256),i,s=0,wB=0,mx=0,t=128,sB=0,tot=w;for(i=0;i<w;i++)h[p[i]]++;for(i=0;i<256;i++)s+=i*h[i];for(i=0;i<256;i++){wB+=h[i];if(!wB)continue;var wF=tot-wB;if(!wF)break;sB+=i*h[i];var mB=sB/wB,mF=(s-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>mx){mx=v;t=i}}return t}
+  function row(ctx,w,y){var d=ctx.getImageData(0,y,w,1).data,p=new Uint8Array(w);for(var i=0;i<w;i++)p[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;var th=otsu(p,w),runs=[],prev=p[0]>th?1:0,cnt=1;for(var i=1;i<w;i++){var cur=p[i]>th?1:0;if(cur===prev)cnt++;else{runs.push({v:prev,n:cnt});prev=cur;cnt=1}}runs.push({v:prev,n:cnt});var tot=0,i;for(i=0;i<runs.length;i++)tot+=runs[i].n;var mn=Math.max(1,tot*.015),f=runs.filter(function(r){return r.n>=mn});if(f.length<12)return null;var ws=f.map(function(r){return r.n}),srt=ws.slice().sort(function(a,b){return a-b}),x=srt[Math.max(0,Math.floor(srt.length*.1))];if(!x)return null;var nm=ws.map(function(w){return Math.max(1,Math.min(4,Math.round(w/x)))});var pos=-1;for(i=0;i<Math.min(40,nm.length-6);i++){var k=nm.slice(i,i+6).join('');var ci=TBL.indexOf(k);if(ci>=103&&ci<=105){pos=i+6;break}}if(pos<0)return null;var ch=[];while(pos+5<nm.length){var k2=nm.slice(pos,pos+6).join('');if(k2==='233111'||k2==='233112')break;var v2=TBL.indexOf(k2);if(v2<0)break;ch.push(v2);pos+=6}if(ch.length<2)return null;ch.pop();var out=ch.map(function(v){return v>=0&&v<=95?String.fromCharCode(v+32):''}).join('');return out.length>=4?out:null}
+  function scan(canvas){var w=canvas.width,h=canvas.height;if(!w||!h)return null;var ctx=canvas.getContext('2d');var rows=[.28,.33,.38,.43,.48,.53,.58,.63,.68];for(var r=0;r<rows.length;r++){var res=row(ctx,w,Math.round(h*rows[r]));if(res)return res}return null}
+  return{scan:scan};
+})();
+
+var _scanCanvas = null;
+
+function startDetectLoop() {
+  function tick() {
+    rafId = requestAnimationFrame(tick);
+    if (!cameraStream) return;
+    var now = Date.now();
+    if (now - lastScanTs < COOLDOWN) return;
+    var vid = document.getElementById('cam-video');
+    if (!vid || vid.readyState < 2 || !vid.videoWidth) return;
+    if (detector) {
+      /* BarcodeDetector path — native, fast */
+      detector.detect(vid).then(function(hits) {
+        if (hits && hits.length) handleBarcode(hits[0].rawValue);
+      }).catch(function(){});
+    } else {
+      /* C128 JS fallback path — draw frame to canvas, decode rows */
+      if (!_scanCanvas) { _scanCanvas = document.createElement('canvas'); }
+      _scanCanvas.width  = vid.videoWidth;
+      _scanCanvas.height = vid.videoHeight;
+      var ctx = _scanCanvas.getContext('2d');
+      ctx.drawImage(vid, 0, 0);
+      var result = C128.scan(_scanCanvas);
+      if (result) handleBarcode(result);
+    }
+  }
+  rafId = requestAnimationFrame(tick);
+}
+
+function handleBarcode(raw) {
+  var bc = (raw||'').trim().toUpperCase();
+  if (!bc || bc.length < 2 || bc.length > 60) return;
+
+  /* Supplementary? */
+  var supp = classifySupp(bc);
+  if (supp) {
+    if (lastBC && (Date.now()-lastBCTs) < 8000) {
+      var last = scans.find(function(s){return s.barcode===lastBC});
+      if (last) {
+        if (!last.meta) last.meta = {};
+        if (supp.type==='shed') { last.meta.shed=supp.val; last.meta.hub=supp.hub||null; last.meta.route=supp.route||''; }
+        else if (supp.type==='postcode') last.meta.postcode=supp.val;
+        else if (supp.type==='ref') last.meta.ref=supp.val;
+        else if (supp.type==='con') last.meta.con=supp.val;
+        lastScanTs = Date.now();
+        flash('ok');
+        var label = supp.display || supp.val;
+        toast(supp.type.toUpperCase() + ': ' + label, 'ok');
+        updateCount();
+        if (syncOn) push(last);
+        return;
+      }
+    }
+    return; /* no active pallet to attach to */
+  }
+
+  /* Tracking barcode */
+  var net = detectNet(bc);
+  if (!net) return;
+  /* Network filter — only accept specified network */
+  if (networkFilter !== 'auto' && net !== networkFilter) {
+    toast('Filtered: ' + net + ' (filter: ' + networkFilter + ')', 'warn'); return;
+  }
+
+  /* Duplicate check */
+  if (scans.find(function(s){return s.barcode===bc})) {
+    if (Date.now()-lastScanTs > 300) { flash('dup'); vibrate([20,60,20]); }
+    lastScanTs = Date.now();
+    return;
+  }
+
+  lastScanTs = Date.now();
+  lastBC = bc; lastBCTs = Date.now();
+  var disp = getDisplayId(bc);
+  var pallet = {
+    barcode: bc, displayId: disp,
+    network: net,
+    label: net==='palletways'?'Palletways':'Palletforce',
+    meta: {},
+    ts: Date.now(),
+    timestamp: new Date().toISOString(),
+    operator: operator
+  };
+  scans.unshift(pallet);
+  flash('ok'); vibrate(40);
+  speak(net==='palletways'?'Palletways':'Palletforce', scans.length);
+  updateCount();
+  if (syncOn) push(pallet);
+}
+
+function updateCount() {
+  var n = scans.length;
+  var pw = scans.filter(function(s){return s.network==='palletways'}).length;
+  var pf = scans.filter(function(s){return s.network==='palletforce'}).length;
+  var el = document.getElementById('count-num');
+  if (el) {
+    el.textContent = n;
+    el.classList.add('flash-green');
+    setTimeout(function(){el.classList.remove('flash-green')}, 600);
+  }
+  var sp = document.getElementById('count-split');
+  if (sp) sp.textContent = pw||pf ? 'PW: '+pw+'  ·  PF: '+pf : '';
+  var ls = document.getElementById('last-scan-bar');
+  if (ls && scans.length) {
+    var s = scans[0];
+    var shed = s.meta&&(s.meta.hub||s.meta.shed)?'  ·  '+(s.meta.hub||s.meta.shed):'';
+    ls.textContent = (s.network==='palletways'?'PW':'PF') + '  ' + s.displayId + shed;
+  }
+}
+
+function submitManual() {
+  var inp = document.getElementById('man-inp');
+  var val = (inp.value||'').trim();
+  if (!val) return;
+  inp.value = '';
+  handleBarcode(val);
+  inp.focus();
+}
+
+function endScan() {
+  if (cameraStream) { cameraStream.getTracks().forEach(function(t){t.stop()}); cameraStream = null; }
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  stopSync();
+  scans = [];
+  show('scr-setup');
+}
+
+function cycleScanTheme() {
+  var themes = ['dark','amber','light'];
+  var next = themes[(themes.indexOf(currentTheme)+1)%themes.length];
+  setTheme(next);
+}
+
+/* ════ MAKE.COM SYNC ════ */
+function toggleSync() {
+  if (syncOn) { stopSync(); return; }
+  try { new URL(WEBHOOK); } catch(e) { toast('Invalid webhook URL','err'); return; }
+  syncOn = true;
+  var btn = document.getElementById('sync-status-btn');
+  if (btn) { btn.textContent = '\u1F7E2 Sync ON'; btn.style.color = 'var(--green)'; }
+  /* Scanner ONLY pushes — no polling (saves Make.com operations) */
+  toast('Sync ON \u2014 each scan sends to Make.com', 'ok');
+}
+
+function stopSync() {
+  syncOn = false;
+  var b = document.getElementById('sync-status-btn');
+  if (b) { b.textContent = '\uD83D\uDD04 Sync OFF'; b.style.color = 'var(--txt3)'; }
+}
+
+function safeFetch(body) {
+  try { new URL(WEBHOOK); } catch(e) { return Promise.reject(new Error('Bad webhook URL')); }
+  return fetch(WEBHOOK, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  }).then(function(r){ return r.text(); })
+    .then(function(text) {
+      text = (text||'').trim();
+      if (!text) return {ok:true};
+      if (text.charAt(0)==='{') return JSON.parse(text);
+      if (/queue is full/i.test(text)) throw new Error('Make.com queue full');
+      if (/disabled|paused/i.test(text)) throw new Error('Scenario paused on Make.com');
+      return {ok:true};
+    });
+}
+
+function push(pallet) {
+  safeFetch({action:'push', key:sessionKey, scan:{
+    barcode:pallet.barcode, displayId:pallet.displayId,
+    network:pallet.network, label:pallet.label,
+    meta:pallet.meta||{}, ts:pallet.ts,
+    timestamp:pallet.timestamp, operator:operator
+  }}).catch(function(){});
+}
+
+function doPoll() {
+  safeFetch({action:'poll', key:sessionKey, since:pollLastTs})
+    .then(function(data) {
+      pollLastTs = Date.now();
+      backoff = POLL_MS;
+      if (data && data.scans && data.scans.length) {
+        var added = 0;
+        data.scans.forEach(function(s) {
+          if (s && s.barcode && !scans.find(function(x){return x.barcode===s.barcode})) {
+            scans.push(s); added++;
+          }
+        });
+        if (added) { scans.sort(function(a,b){return b.ts-a.ts}); updateCount(); }
+      }
+    })
+    .catch(function(e) {
+      backoff = Math.min(backoff*2, 300000);
+      clearInterval(pollTimer);
+      pollTimer = setTimeout(function(){pollTimer=setInterval(doPoll,POLL_MS);doPoll()}, backoff);
+    });
+}
+
+/* ════ WATCH MODE ════ */
+function startWatch() {
+  var kEl = document.getElementById('inp-key');
+  var k = (kEl && kEl.value||'').trim().toUpperCase();
+  if (!k) { k = autoSessionKey(); if (kEl) kEl.value = k; }
+  if (!k) { toast('Enter a session key or trailer reg','warn'); return; }
+  sessionKey = k;
+  mode = 'watch';
+  scans = [];
+  pollLastTs = 0;
+  show('scr-watch');
+  document.getElementById('watch-key-display').textContent = k;
+  renderWatchTable();
+  pollLastTs = Date.now() - 3600000; /* fetch last hour */
+  /* 30s interval — pause when tab hidden to preserve Make.com ops */
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(function(){ if (!document.hidden) watchPoll(); }, POLL_MS);
+  /* Immediate poll on tab focus */
+  document.addEventListener('visibilitychange', function onVis() {
+    if (!document.hidden && mode === 'watch') watchPoll();
+    if (mode !== 'watch') document.removeEventListener('visibilitychange', onVis);
+  });
+  watchPoll(); /* immediate first poll */
+}
+
+function watchPoll() {
+  var dot = document.getElementById('poll-dot');
+  var status = document.getElementById('poll-status');
+  safeFetch({action:'poll', key:sessionKey, since:pollLastTs})
+    .then(function(data) {
+      pollLastTs = Date.now();
+      if (dot) dot.className = 'sync-dot live';
+      var t = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      if (status) status.textContent = 'Synced ' + t;
+      if (data && data.scans && data.scans.length) {
+        var added = 0;
+        data.scans.forEach(function(s) {
+          if (s && s.barcode && !scans.find(function(x){return x.barcode===s.barcode})) {
+            scans.push(s); added++;
+          }
+        });
+        if (added) { scans.sort(function(a,b){return b.ts-a.ts}); renderWatchTable(); }
+      }
+    })
+    .catch(function(e) {
+      if (dot) dot.className = 'sync-dot';
+      var msg = e.message||'';
+      if (/queue/i.test(msg)) {
+        if (status) status.textContent = '\u26A0 Queue full \u2014 Make.com free plan limit hit. Retrying in 5 min.';
+        /* Back off heavily when queue is full */
+        clearInterval(pollTimer);
+        pollTimer = setTimeout(function(){
+          pollTimer = setInterval(function(){if(!document.hidden)watchPoll()}, POLL_MS);
+          watchPoll();
+        }, 300000);
+      } else {
+        if (status) status.textContent = '\u26A0 ' + msg.slice(0,60);
+      }
+    });
+}
+
+function renderWatchTable() {
+  var pw = scans.filter(function(s){return s.network==='palletways'}).length;
+  var pf = scans.filter(function(s){return s.network==='palletforce'}).length;
+  var sheds = [...new Set(scans.map(function(s){return s.meta&&(s.meta.hub||s.meta.shed)}).filter(Boolean))];
+  document.getElementById('w-total').textContent = scans.length;
+  document.getElementById('w-pw').textContent = pw;
+  document.getElementById('w-pf').textContent = pf;
+  document.getElementById('w-sheds').textContent = sheds.slice(0,2).join(', ')||'—';
+  var tbody = document.getElementById('watch-tbody');
+  if (!scans.length) {
+    tbody.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#x1F4E1;</div>'
+      +'<div class="empty-state-text">Waiting for scans&hellip;<br>Start scanning on a mobile device with session key <strong>'+sessionKey+'</strong></div></div>';
+    return;
+  }
+  tbody.innerHTML = scans.map(function(s, i) {
+    var disp = s.displayId || s.barcode;
+    var netBadge = s.network==='palletways'
+      ? '<span class="badge pw">PW</span>'
+      : s.network==='palletforce'
+        ? '<span class="badge pf">PF</span>'
+        : '<span class="badge unk">?</span>';
+    var meta = s.meta||{};
+    var shedStr = meta.hub||(meta.shed?meta.shed:'')||'';
+    var metaExtra = [
+      shedStr ? '<span class="shed-tag">'+shedStr+'</span>' : '',
+      meta.postcode ? '<span style="font-size:11px;color:var(--txt2)">'+meta.postcode+'</span>' : '',
+      meta.ref ? '<span style="font-size:11px;color:var(--txt3)">Ref:'+meta.ref+'</span>' : ''
+    ].filter(Boolean).join(' ');
+    var t = new Date(s.ts||s.timestamp).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    return '<div class="tbl-row">'
+      +'<div class="tbl-num">'+(scans.length-i)+'</div>'
+      +'<div><span class="tbl-bc">'+(disp!==s.barcode?disp:'')+(disp!==s.barcode?'<span class="tbl-disp">'+s.barcode+'</span>':s.barcode)+'</span></div>'
+      +'<div>'+netBadge+'</div>'
+      +'<div>'+(metaExtra||'<span style="color:var(--txt3);font-size:11px">—</span>')+'</div>'
+      +'<div class="tbl-time">'+t+'</div>'
+      +'</div>';
+  }).join('');
+}
+
+function clearWatchData() {
+  if (!confirm('Clear all watch data? (does not delete from Make.com)')) return;
+  scans = []; renderWatchTable();
+}
+
+function endWatch() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  scans = []; mode = '';
+  show('scr-setup');
+}
+
+/* ════ EXPORT ════ */
+function exportCSV() {
+  if (!scans.length) { toast('No scans to export','warn'); return; }
+  var rows = [['#','Barcode','DisplayId','Network','Shed','Postcode','Ref','Timestamp','Operator']];
+  scans.forEach(function(s,i) {
+    var m = s.meta||{};
+    rows.push([scans.length-i, s.barcode, s.displayId||s.barcode,
+      s.label||s.network, m.hub||m.shed||'', m.postcode||'', m.ref||'',
+      s.timestamp||new Date(s.ts).toISOString(), s.operator||operator]);
+  });
+  var csv = rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+  download('PalletSync_'+sessionKey+'_'+Date.now()+'.csv', csv, 'text/csv');
+  toast('CSV exported','ok');
+}
+
+function exportJSON() {
+  if (!scans.length) { toast('No scans to export','warn'); return; }
+  var payload = {version:VER, exportType:'TRAILER_MANIFEST', sessionKey:sessionKey,
+    operator:operator, exportedAt:new Date().toISOString(), pallets:scans};
+  download('PalletSync_'+sessionKey+'_'+Date.now()+'.json', JSON.stringify(payload,null,2), 'application/json');
+  toast('JSON exported','ok');
+}
+
+function download(name, content, type) {
+  var a = document.createElement('a');
+  a.href = 'data:'+type+';charset=utf-8,'+encodeURIComponent(content);
+  a.download = name; a.click();
+}
+
+/* ════ HELPERS ════ */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+  var el = document.getElementById(id);
+  if (el) el.classList.add('on');
+}
+
+function flash(type) {
+  var el = document.getElementById('flash');
+  if (!el) return;
+  el.className = 'show ' + type;
+  setTimeout(function(){el.className=''}, 140);
+}
+
+var _toastTimer = null;
+function toast(msg, type) {
+  var container = document.getElementById('toasts');
+  if (!container) return;
+  var t = document.createElement('div');
+  t.className = 'toast ' + (type||'');
+  t.textContent = msg;
+  container.appendChild(t);
+  setTimeout(function(){t.remove()}, 3000);
+}
+
+function vibrate(pattern) {
+  if (navigator.vibrate) navigator.vibrate(pattern);
+}
+
+function speak(net, count) {
+  if (!window.speechSynthesis) return;
+  var u = new SpeechSynthesisUtterance(net + '. ' + count + ' pallet' + (count===1?'':'s') + '.');
+  u.rate = 1.1; u.volume = 1;
+  window.speechSynthesis.speak(u);
+}
+
+/* ════ THEME + NETWORK ════ */
+function cycleTheme() {
+  themeIdx = (themeIdx + 1) % THEMES.length;
+  document.documentElement.setAttribute('data-theme', THEMES[themeIdx]);
+  try { localStorage.setItem('ps_theme', THEMES[themeIdx]); } catch(e) {}
+  var names = {'steel-dark': 'Steel Dark', 'daylight': 'Daylight', 'hazard-amber': 'Hazard Amber'};
+  toast(names[THEMES[themeIdx]] || THEMES[themeIdx], 'ok');
+}
+
+function setNet(net) {
+  forcedNet = net;
+  ['nb-auto','nb-pw','nb-pf'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.remove('active');
+  });
+  var map = {'auto':'nb-auto', 'palletways':'nb-pw', 'palletforce':'nb-pf'};
+  var btn = document.getElementById(map[net]);
+  if (btn) btn.classList.add('active');
+}
+
+/* ════ INIT ════ */
+/* Auto-detect: mobile → scan setup, desktop → same setup but watch is below */
+/* ════ THEME + NETWORK ════ */
+var networkFilter = 'auto';
+var currentTheme  = 'dark';
+
+function setTheme(t) {
+  /* Map short ids to data-theme values used in CSS */
+  var themeMap = {'dark':'steel-dark','light':'daylight','amber':'hazard-amber'};
+  currentTheme = t;
+  document.documentElement.setAttribute('data-theme', themeMap[t]||t);
+  ['dark','light','amber'].forEach(function(id) {
+    var btn = document.getElementById('th-'+id);
+    if (btn) btn.className = 'seg-btn' + (id===t?' on':'');
+  });
+  try { localStorage.setItem('ps_theme', themeMap[t]||t); } catch(e) {}
+  var names = {'dark':'Steel Dark','light':'Daylight','amber':'Hi-Vis Amber'};
+  toast(names[t]||t, 'ok');
+}
+
+function setNetwork(n) {
+  networkFilter = n;
+  ['auto','pw','pf'].forEach(function(id) {
+    var btn = document.getElementById('nb-'+id);
+    if (btn) btn.className = 'seg-btn' + (id===n||'palletways'===n&&id==='pw'||'palletforce'===n&&id==='pf'?' on':'');
+  });
+}
+
+function autoSessionKey() {
+  var tr = (document.getElementById('inp-tr') && document.getElementById('inp-tr').value||'').trim().toUpperCase().replace(/\s+/g,'');
+  if (!tr) tr = 'SESSION';
+  var d = new Date(); var ds = d.getFullYear().toString().slice(2)+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+(d.getDate()<10?'0':'')+d.getDate();
+  return tr + '-' + ds;
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+  var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  /* Pre-fill session key from URL hash e.g. #TF24-20260720 */
+  if (window.location && window.location.hash && window.location.hash.length > 1) {
+    var hashKey = window.location.hash.slice(1).toUpperCase();
+    document.getElementById('inp-key').value = hashKey;
+  }
+  /* On desktop, show Watch button more prominently */
+  if (!isMobile) {
+    var watchBtn = document.querySelector('.btn-secondary');
+    if (watchBtn) {
+      watchBtn.className = 'btn-primary';
+      watchBtn.style.background = '#1a2d50';
+      watchBtn.style.color = '#3b9eff';
+    }
+  }
+  /* Restore saved profile */
+  try {
+    var saved = JSON.parse(localStorage.getItem('ps_profile')||'{}');
+    if (saved.op) { var opEl = document.getElementById('inp-op'); if (opEl) opEl.value = saved.op; }
+    if (saved.tr) { var trEl2 = document.getElementById('inp-tr'); if (trEl2) trEl2.value = saved.tr; }
+    if (saved.theme) setTheme(saved.theme);
+    else { var st = localStorage.getItem('ps_theme'); if (st) setTheme(st); }
+  } catch(e) {}
+  /* Load saved theme */
+  try {
+    var savedTheme = localStorage.getItem('ps_theme');
+    if (savedTheme) {
+      /* savedTheme could be CSS value (steel-dark) or short id (dark) */
+      var themeReverseMap = {'steel-dark':'dark','daylight':'light','hazard-amber':'amber'};
+      var shortId = themeReverseMap[savedTheme] || savedTheme;
+      if (['dark','light','amber'].includes(shortId)) setTheme(shortId);
+    }
+  } catch(e) {}
+  /* Self-test banner */
+  var b = document.createElement('div');
+  b.style.cssText = 'position:fixed;top:0;left:0;right:0;background:var(--green);color:#000;'
+    +'text-align:center;padding:8px;font-weight:800;font-size:12px;z-index:9999;pointer-events:none;'
+    +'padding-top:calc(8px + env(safe-area-inset-top,0px))';
+  b.textContent = 'PalletSync v'+VER+' \u2014 Loaded OK \u2713';
+  document.body.appendChild(b);
+  setTimeout(function(){b.remove()}, 2500);
+  console.log('PalletSync v'+VER+' ready. BarcodeDetector:', typeof BarcodeDetector !== 'undefined' ? 'available' : 'not available');
+});
+</script>
+</body>
+</html>
